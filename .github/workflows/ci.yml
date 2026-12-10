@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Weekly run, to notice when a new PHP or PHPStan release changes something
+  schedule:
+    - cron: '0 1 * * 6'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}${{ matrix.lowest && ', lowest dependencies' || '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.4' }
+          - { php: '8.5' }
+          - { php: '8.6' }
+          - { php: '8.4', lowest: true }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+          # symfony/amqp-messenger, for the Messenger adapter's tests
+          extensions: amqp
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}
+
+      - name: Run the tests
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        run: vendor/bin/phpstan analyse --no-progress
