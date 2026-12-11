@@ -19,7 +19,11 @@ final class TraceContextTest extends TestCase
 
     public function testTheActiveSpanBecomesTheTraceparent(): void
     {
-        $span = Span::wrap(SpanContext::create('0af7651916cd43dd8448eb211c80319c', 'b7ad6b7169203331', TraceFlags::SAMPLED));
+        $span = Span::wrap(SpanContext::create(
+            '0af7651916cd43dd8448eb211c80319c',
+            'b7ad6b7169203331',
+            TraceFlags::SAMPLED,
+        ));
         $scope = $span->activate();
         try {
             $extensions = (new TraceContext())->extensions();

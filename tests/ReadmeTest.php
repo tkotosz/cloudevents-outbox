@@ -18,12 +18,21 @@ final class ReadmeTest extends TestCase
 
         $script = tempnam(sys_get_temp_dir(), 'readme');
         self::assertIsString($script);
-        file_put_contents($script, str_replace("require 'vendor/autoload.php';", 'require ' . var_export(dirname(__DIR__) . '/vendor/autoload.php', true) . ';', $blocks[1]));
+        file_put_contents($script, str_replace(
+            "require 'vendor/autoload.php';",
+            'require ' . var_export(dirname(__DIR__) . '/vendor/autoload.php', true) . ';',
+            $blocks[1],
+        ));
         // PHP's notices go to stderr, so a deprecation in a dependency doesn't change the output.
         $errors = tempnam(sys_get_temp_dir(), 'readme-errors');
         self::assertIsString($errors);
         try {
-            exec(escapeshellarg(PHP_BINARY) . ' -d display_errors=stderr ' . escapeshellarg($script) . ' 2>' . escapeshellarg($errors), $output, $status);
+            exec(
+                escapeshellarg(PHP_BINARY) . ' -d display_errors=stderr ' . escapeshellarg($script)
+                . ' 2>' . escapeshellarg($errors),
+                $output,
+                $status,
+            );
             $stderr = (string) file_get_contents($errors);
         } finally {
             unlink($script);

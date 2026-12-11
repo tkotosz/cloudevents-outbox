@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+    Code style: full PSR-12. `vendor/bin/phpcs` reports, `vendor/bin/phpcbf` fixes, except the
+    120-character line length (a warning, but phpcs still exits non-zero): wrap those by hand.
+    Style rules only: checks that aren't about style belong in PHPStan.
+-->
+<ruleset name="cloudevents-outbox">
+    <file>src</file>
+    <file>tests</file>
+
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12"/>
+</ruleset>

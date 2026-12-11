@@ -39,7 +39,13 @@ final class ForwardToBrokerTest extends TestCase
                 $this->messages[] = [(string) $message, $context];
             }
         };
-        $event = new CloudEvent('id-1', 'shop', 'shop.order.placed', ['id' => 'order-1'], extensions: ['traceparent' => self::TRACEPARENT, 'correlationid' => 'abc']);
+        $event = new CloudEvent(
+            'id-1',
+            'shop',
+            'shop.order.placed',
+            ['id' => 'order-1'],
+            extensions: ['traceparent' => self::TRACEPARENT, 'correlationid' => 'abc'],
+        );
 
         (new ForwardToBroker($bus, 'events', $logger))(new CloudEventMessage($event));
 
@@ -52,14 +58,25 @@ final class ForwardToBrokerTest extends TestCase
         $amqp = $sent->last(AmqpStamp::class);
         self::assertSame('shop.order.placed', $amqp?->getRoutingKey());
         self::assertSame(0, $amqp->getFlags());
-        self::assertSame(['content_type' => 'application/cloudevents+json', 'delivery_mode' => 2, 'message_id' => 'id-1'], $amqp->getAttributes());
-        self::assertSame([['Event sent to the broker', ['type' => 'shop.order.placed', 'eventId' => 'id-1']]], $logger->messages);
+        self::assertSame(
+            ['content_type' => 'application/cloudevents+json', 'delivery_mode' => 2, 'message_id' => 'id-1'],
+            $amqp->getAttributes(),
+        );
+        self::assertSame(
+            [['Event sent to the broker', ['type' => 'shop.order.placed', 'eventId' => 'id-1']]],
+            $logger->messages,
+        );
     }
 
     public function testTheTraceContinuesAndOtherExtensionsAreKept(): void
     {
         $bus = new RecordingBus();
-        $event = new CloudEvent('id-1', 'shop', 'shop.order.placed', extensions: ['traceparent' => self::TRACEPARENT, 'correlationid' => 'abc']);
+        $event = new CloudEvent(
+            'id-1',
+            'shop',
+            'shop.order.placed',
+            extensions: ['traceparent' => self::TRACEPARENT, 'correlationid' => 'abc'],
+        );
 
         (new ForwardToBroker($bus, 'events'))(new CloudEventMessage($event));
 
@@ -75,22 +92,40 @@ final class ForwardToBrokerTest extends TestCase
     {
         $bus = new RecordingBus();
         $spans = new InMemoryExporter();
-        $event = new CloudEvent('id-1', 'shop', 'shop.order.placed', extensions: ['traceparent' => self::TRACEPARENT, 'tracestate' => 'vendor=value']);
+        $event = new CloudEvent(
+            'id-1',
+            'shop',
+            'shop.order.placed',
+            extensions: ['traceparent' => self::TRACEPARENT, 'tracestate' => 'vendor=value'],
+        );
 
-        (new ForwardToBroker($bus, 'events', tracerProvider: new TracerProvider(new SimpleSpanProcessor($spans))))(new CloudEventMessage($event));
+        (new ForwardToBroker(
+            $bus,
+            'events',
+            tracerProvider: new TracerProvider(new SimpleSpanProcessor($spans)),
+        ))(new CloudEventMessage($event));
 
-        self::assertFalse(Span::getCurrent()->getContext()->isValid(), 'The producer span is no longer the active one.');
+        self::assertFalse(
+            Span::getCurrent()->getContext()->isValid(),
+            'The producer span is no longer the active one.',
+        );
         $span = $spans->getSpans()[0] ?? null;
         self::assertInstanceOf(SpanDataInterface::class, $span);
         self::assertSame('publish shop.order.placed', $span->getName());
         self::assertSame(SpanKind::KIND_PRODUCER, $span->getKind());
         self::assertSame('0af7651916cd43dd8448eb211c80319c', $span->getTraceId());
         self::assertSame('b7ad6b7169203331', $span->getParentSpanId());
-        self::assertSame(['messaging.destination.name' => 'events', 'messaging.message.id' => 'id-1'], $span->getAttributes()->toArray());
+        self::assertSame(
+            ['messaging.destination.name' => 'events', 'messaging.message.id' => 'id-1'],
+            $span->getAttributes()->toArray(),
+        );
         $message = $bus->dispatched[0]->getMessage();
         self::assertInstanceOf(CloudEventMessage::class, $message);
         self::assertSame(
-            ['traceparent' => '00-0af7651916cd43dd8448eb211c80319c-' . $span->getSpanId() . '-01', 'tracestate' => 'vendor=value'],
+            [
+                'traceparent' => '00-0af7651916cd43dd8448eb211c80319c-' . $span->getSpanId() . '-01',
+                'tracestate' => 'vendor=value',
+            ],
             $message->event->getExtensions(),
         );
     }
@@ -104,7 +139,11 @@ final class ForwardToBrokerTest extends TestCase
             }
         };
         $spans = new InMemoryExporter();
-        $forward = new ForwardToBroker($bus, 'events', tracerProvider: new TracerProvider(new SimpleSpanProcessor($spans)));
+        $forward = new ForwardToBroker(
+            $bus,
+            'events',
+            tracerProvider: new TracerProvider(new SimpleSpanProcessor($spans)),
+        );
 
         try {
             $forward(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed')));

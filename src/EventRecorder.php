@@ -37,7 +37,10 @@ final class EventRecorder
         $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
         $extensions = [];
         foreach ($this->extensionProviders as $provider) {
-            $extensions += array_filter($provider->extensions(), static fn (bool|int|string|null $value): bool => $value !== null);
+            $extensions += array_filter(
+                $provider->extensions(),
+                static fn (bool|int|string|null $value): bool => $value !== null,
+            );
         }
 
         $event = new CloudEvent(
@@ -65,6 +68,13 @@ final class EventRecorder
         $bytes[8] = chr((ord($bytes[8]) & 0x3F) | 0x80); // RFC 9562 variant
         $hex = bin2hex($bytes);
 
-        return sprintf('%s-%s-%s-%s-%s', substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 12, 4), substr($hex, 16, 4), substr($hex, 20));
+        return sprintf(
+            '%s-%s-%s-%s-%s',
+            substr($hex, 0, 8),
+            substr($hex, 8, 4),
+            substr($hex, 12, 4),
+            substr($hex, 16, 4),
+            substr($hex, 20),
+        );
     }
 }

@@ -30,7 +30,11 @@ final class MessengerOutbox implements Outbox
     public function store(CloudEventInterface $event): void
     {
         if ($this->connection !== null && !$this->connection->isTransactionActive()) {
-            throw new RecordedOutsideTransaction(sprintf('The event "%s" was recorded outside a database transaction; record it inside the transaction of the change it describes.', $event->getType()));
+            throw new RecordedOutsideTransaction(sprintf(
+                'The event "%s" was recorded outside a database transaction; '
+                . 'record it inside the transaction of the change it describes.',
+                $event->getType(),
+            ));
         }
         $this->bus->dispatch(new CloudEventMessage($event));
     }

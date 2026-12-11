@@ -17,7 +17,17 @@ final class CloudEventSerializerTest extends TestCase
 {
     public function testMessagesArePlainCloudEventsJsonAndComeBackTheSame(): void
     {
-        $event = new CloudEvent('id-1', 'shop', 'shop.order.placed', ['id' => 'order-1'], 'application/json', null, 'order-1', new \DateTimeImmutable('2026-12-10T21:30:00Z'), ['traceparent' => '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01']);
+        $event = new CloudEvent(
+            'id-1',
+            'shop',
+            'shop.order.placed',
+            ['id' => 'order-1'],
+            'application/json',
+            null,
+            'order-1',
+            new \DateTimeImmutable('2026-12-10T21:30:00Z'),
+            ['traceparent' => '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'],
+        );
         $serializer = new CloudEventSerializer();
 
         $encoded = $serializer->encode(new Envelope(new CloudEventMessage($event)));
@@ -27,7 +37,13 @@ final class CloudEventSerializerTest extends TestCase
         self::assertIsArray($json);
         self::assertSame('shop.order.placed', $json['type'] ?? null);
         self::assertSame(['id' => 'order-1'], $json['data'] ?? null);
-        self::assertSame(['Content-Type' => 'application/cloudevents+json', 'traceparent' => '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'], $encoded['headers']);
+        self::assertSame(
+            [
+                'Content-Type' => 'application/cloudevents+json',
+                'traceparent' => '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
+            ],
+            $encoded['headers'],
+        );
         self::assertInstanceOf(CloudEventMessage::class, $decoded);
         self::assertSame('id-1', $decoded->event->getId());
         self::assertSame(['id' => 'order-1'], $decoded->event->getData());
@@ -43,16 +59,24 @@ final class CloudEventSerializerTest extends TestCase
         $encoded = $serializer->encode($retried);
         $stamp = $serializer->decode($encoded)->last(RedeliveryStamp::class);
 
-        self::assertSame('{"count":2,"at":"2026-12-10T21:30:00.250+00:00"}', $encoded['headers']['X-Message-Redelivery'] ?? null);
+        self::assertSame(
+            '{"count":2,"at":"2026-12-10T21:30:00.250+00:00"}',
+            $encoded['headers']['X-Message-Redelivery'] ?? null,
+        );
         self::assertSame(2, $stamp?->getRetryCount());
-        self::assertSame('2026-12-10T21:30:00.250+00:00', $stamp->getRedeliveredAt()->format(\DateTimeInterface::RFC3339_EXTENDED));
+        self::assertSame(
+            '2026-12-10T21:30:00.250+00:00',
+            $stamp->getRedeliveredAt()->format(\DateTimeInterface::RFC3339_EXTENDED),
+        );
     }
 
     public function testAFirstDeliveryHasNoRetryCount(): void
     {
         $serializer = new CloudEventSerializer();
 
-        $encoded = $serializer->encode(new Envelope(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed'))));
+        $encoded = $serializer->encode(
+            new Envelope(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed'))),
+        );
 
         self::assertArrayNotHasKey('X-Message-Redelivery', $encoded['headers']);
         self::assertNull($serializer->decode($encoded)->last(RedeliveryStamp::class));
@@ -72,7 +96,9 @@ final class CloudEventSerializerTest extends TestCase
     public function testRefusesAnInvalidRetryHeader(mixed $header): void
     {
         $serializer = new CloudEventSerializer();
-        $encoded = $serializer->encode(new Envelope(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed'))));
+        $encoded = $serializer->encode(
+            new Envelope(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed'))),
+        );
 
         $this->expectException(MessageDecodingFailedException::class);
         $this->expectExceptionMessage('Invalid X-Message-Redelivery header');

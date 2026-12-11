@@ -41,7 +41,10 @@ final class CloudEventSerializer implements SerializerInterface
         }
         $redelivery = $encodedEnvelope['headers'][self::REDELIVERY_HEADER] ?? null;
 
-        return new Envelope(new CloudEventMessage($event), $redelivery === null ? [] : [self::decodeRedelivery($redelivery)]);
+        return new Envelope(
+            new CloudEventMessage($event),
+            $redelivery === null ? [] : [self::decodeRedelivery($redelivery)],
+        );
     }
 
     /** @return array{body: string, headers: array<string, string>} */
@@ -49,7 +52,12 @@ final class CloudEventSerializer implements SerializerInterface
     {
         $message = $envelope->getMessage();
         if (!$message instanceof CloudEventMessage) {
-            throw new \InvalidArgumentException(sprintf('%s serializes only %s, not %s.', self::class, CloudEventMessage::class, $message::class));
+            throw new \InvalidArgumentException(sprintf(
+                '%s serializes only %s, not %s.',
+                self::class,
+                CloudEventMessage::class,
+                $message::class,
+            ));
         }
         $traceparent = $message->event->getExtension('traceparent');
         $redelivery = $envelope->last(RedeliveryStamp::class);
@@ -71,13 +79,20 @@ final class CloudEventSerializer implements SerializerInterface
     {
         try {
             $redelivery = json_decode(is_string($header) ? $header : '', true, flags: JSON_THROW_ON_ERROR);
-            if (!is_array($redelivery) || !is_int($redelivery['count'] ?? null) || !is_string($redelivery['at'] ?? null)) {
+            if (
+                !is_array($redelivery)
+                || !is_int($redelivery['count'] ?? null)
+                || !is_string($redelivery['at'] ?? null)
+            ) {
                 throw new \UnexpectedValueException('expected {"count": int, "at": string}');
             }
 
             return new RedeliveryStamp($redelivery['count'], new \DateTimeImmutable($redelivery['at']));
         } catch (\Exception $e) {
-            throw new MessageDecodingFailedException(sprintf('Invalid %s header: %s', self::REDELIVERY_HEADER, $e->getMessage()), previous: $e);
+            throw new MessageDecodingFailedException(
+                sprintf('Invalid %s header: %s', self::REDELIVERY_HEADER, $e->getMessage()),
+                previous: $e,
+            );
         }
     }
 }

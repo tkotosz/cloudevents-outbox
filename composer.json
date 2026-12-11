@@ -24,6 +24,7 @@
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5",
         "psr/log": "^2.0 || ^3.0",
+        "squizlabs/php_codesniffer": "^4.0",
         "symfony/amqp-messenger": "^7.4 || ^8.0",
         "symfony/messenger": "^7.4 || ^8.0"
     },

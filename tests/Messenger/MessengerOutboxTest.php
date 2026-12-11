@@ -40,7 +40,10 @@ final class MessengerOutboxTest extends TestCase
             $outbox->store(self::event());
             self::fail('Expected RecordedOutsideTransaction.');
         } catch (RecordedOutsideTransaction $e) {
-            self::assertStringContainsString('"shop.order.placed" was recorded outside a database transaction', $e->getMessage());
+            self::assertStringContainsString(
+                '"shop.order.placed" was recorded outside a database transaction',
+                $e->getMessage(),
+            );
         }
         self::assertSame([], $bus->dispatched);
     }

@@ -32,11 +32,18 @@ final class EventRecorderTest extends TestCase
 
     public function testTheIdIsAUuid7CarryingTheTimeInMilliseconds(): void
     {
-        $recorder = new EventRecorder(new ListOutbox(), 'shop', clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')));
+        $recorder = new EventRecorder(
+            new ListOutbox(),
+            'shop',
+            clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')),
+        );
 
         $id = $recorder->record('shop.order.placed', 'order-1', [])->getId();
 
-        self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $id);
+        self::assertMatchesRegularExpression(
+            '/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/',
+            $id,
+        );
         self::assertSame(1796938200123, hexdec(str_replace('-', '', substr($id, 0, 13))));
     }
 
@@ -53,9 +60,24 @@ final class EventRecorderTest extends TestCase
 
     public function testTheRestOfTheIdIsRandom(): void
     {
-        $recorder = new EventRecorder(new ListOutbox(), 'shop', clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')));
+        $recorder = new EventRecorder(
+            new ListOutbox(),
+            'shop',
+            clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')),
+        );
         // Byte => the bits that are random: all but the version (byte 6) and the variant (byte 8).
-        $randomBits = [6 => 0x0F, 7 => 0xFF, 8 => 0x3F, 9 => 0xFF, 10 => 0xFF, 11 => 0xFF, 12 => 0xFF, 13 => 0xFF, 14 => 0xFF, 15 => 0xFF];
+        $randomBits = [
+            6 => 0x0F,
+            7 => 0xFF,
+            8 => 0x3F,
+            9 => 0xFF,
+            10 => 0xFF,
+            11 => 0xFF,
+            12 => 0xFF,
+            13 => 0xFF,
+            14 => 0xFF,
+            15 => 0xFF,
+        ];
         $seenSet = array_fill_keys(array_keys($randomBits), 0);
         $seenUnset = $seenSet;
 

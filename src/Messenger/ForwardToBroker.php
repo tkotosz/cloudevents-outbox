@@ -72,7 +72,10 @@ final class ForwardToBroker
                     'message_id' => $event->getId(),
                 ]),
             ]);
-            $this->logger->info('Event sent to the broker', ['type' => $event->getType(), 'eventId' => $event->getId()]);
+            $this->logger->info('Event sent to the broker', [
+                'type' => $event->getType(),
+                'eventId' => $event->getId(),
+            ]);
         } catch (\Throwable $e) {
             $span->recordException($e);
             $span->setStatus(StatusCode::STATUS_ERROR, $e->getMessage());

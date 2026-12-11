@@ -52,6 +52,27 @@ jobs:
       - name: Run PHPStan (level max)
         run: vendor/bin/phpstan analyse --no-progress
 
+  style:
+    name: Code style
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+          extensions: amqp
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
+      - name: Run PHP_CodeSniffer
+        run: vendor/bin/phpcs
+
   mutation:
     name: Mutation testing
     runs-on: ubuntu-24.04

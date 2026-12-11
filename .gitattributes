@@ -5,4 +5,5 @@
 /.gitignore        export-ignore
 /phpstan.dist.neon export-ignore
 /phpunit.xml.dist  export-ignore
+/phpcs.xml.dist    export-ignore
 /infection.json5   export-ignore
