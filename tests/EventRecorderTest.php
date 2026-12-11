@@ -10,6 +10,8 @@ use Tkotosz\CloudEventsOutbox\ExtensionProvider;
 use Tkotosz\CloudEventsOutbox\Tests\Support\FixedClock;
 use Tkotosz\CloudEventsOutbox\Tests\Support\ListOutbox;
 
+use function Safe\hex2bin;
+
 final class EventRecorderTest extends TestCase
 {
     public function testTheEventIsBuiltAndStoredInTheOutbox(): void
@@ -83,7 +85,7 @@ final class EventRecorderTest extends TestCase
 
         // In 200 ids each random bit is both 0 and 1, unless it isn't random (or once in 2^199 runs).
         for ($i = 0; $i < 200; ++$i) {
-            $bytes = (string) hex2bin(str_replace('-', '', $recorder->record('a', 's', [])->getId()));
+            $bytes = hex2bin(str_replace('-', '', $recorder->record('a', 's', [])->getId()));
             foreach ($randomBits as $byte => $mask) {
                 $seenSet[$byte] |= ord($bytes[$byte]) & $mask;
                 $seenUnset[$byte] |= ~ord($bytes[$byte]) & $mask;

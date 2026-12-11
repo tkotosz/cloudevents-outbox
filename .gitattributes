@@ -7,3 +7,4 @@
 /phpunit.xml.dist  export-ignore
 /phpcs.xml.dist    export-ignore
 /infection.json5   export-ignore
+/AGENTS.md         export-ignore

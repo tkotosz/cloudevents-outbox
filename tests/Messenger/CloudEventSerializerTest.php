@@ -13,6 +13,8 @@ use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Tkotosz\CloudEventsOutbox\Messenger\CloudEventMessage;
 use Tkotosz\CloudEventsOutbox\Messenger\CloudEventSerializer;
 
+use function Safe\json_decode;
+
 final class CloudEventSerializerTest extends TestCase
 {
     public function testMessagesArePlainCloudEventsJsonAndComeBackTheSame(): void
@@ -101,7 +103,7 @@ final class CloudEventSerializerTest extends TestCase
         );
 
         $this->expectException(MessageDecodingFailedException::class);
-        $this->expectExceptionMessage('Invalid X-Message-Redelivery header');
+        $this->expectExceptionMessageIsOrContains('Invalid X-Message-Redelivery header');
 
         $serializer->decode(['body' => $encoded['body'], 'headers' => ['X-Message-Redelivery' => $header]]);
     }

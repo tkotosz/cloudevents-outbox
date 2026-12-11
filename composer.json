@@ -22,11 +22,16 @@
         "doctrine/dbal": "^4.0",
         "open-telemetry/sdk": "^1.5",
         "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^13.5",
         "psr/log": "^2.0 || ^3.0",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/amqp-messenger": "^7.4 || ^8.0",
-        "symfony/messenger": "^7.4 || ^8.0"
+        "symfony/messenger": "^7.4 || ^8.0",
+        "thecodingmachine/phpstan-safe-rule": "^1.5",
+        "thecodingmachine/safe": "^3.5"
     },
     "suggest": {
         "symfony/messenger": "For the Messenger adapter (Tkotosz\\CloudEventsOutbox\\Messenger): the outbox, the serializer and ForwardToBroker",
