@@ -1,7 +1,19 @@
-# Monthly pull requests when the GitHub Actions used in the workflows get new versions
+# Dependabot: pull requests when what the package uses gets new versions.
 version: 2
 updates:
+  # the GitHub Actions the workflows use, monthly
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+
+  # a new major version of a direct dependency, weekly. With no composer.lock and `widen`,
+  # Dependabot acts only on a release composer.json doesn't allow yet, and widens the constraint
+  # (^15 becomes ^15 || ^16): CI then tests the new major beside the lowest versions allowed.
+  # Weekly CI only ever installs what composer.json allows, so without this a new major of a
+  # dependency would never be noticed.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: widen

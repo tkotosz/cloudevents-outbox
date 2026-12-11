@@ -1,5 +1,24 @@
+# PHPStan's own extensions, included by hand (no extension installer): deprecated calls,
+# PHPUnit's assertions understood, the strict rules (`?:` allowed); and thecodingmachine/safe's
+# rule: a PHP function that fails by returning false is called as its Safe\ version.
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
+
 parameters:
+    strictRules:
+        disallowedShortTernary: false
     level: max
     paths:
         - src
         - tests
+    ignoreErrors:
+        # Safe's DateTimeImmutable is for PHP before 8.3: since then `new \DateTimeImmutable()` and
+        # `modify()` throw DateMalformedStringException themselves. Only `createFromFormat()` still
+        # returns false: where it is called, call Safe\DateTimeImmutable's.
+        -
+            identifier: theCodingMachineSafe.class
+            message: '#^Class DateTimeImmutable is unsafe to use#'
