@@ -128,6 +128,15 @@ The worker runs `bin/console messenger:consume outbox`.
   passed as `$tracerProvider`; without an OpenTelemetry SDK it is a no-op and the event
   keeps its recorded trace context.
 
+## Development
+
+```sh
+composer install --ignore-platform-req=ext-amqp   # without the amqp extension; CI installs it
+vendor/bin/phpunit                 # the tests, and the README's examples
+vendor/bin/phpstan analyse         # level max
+vendor/bin/phpcs                   # code style (PSR-12); vendor/bin/phpcbf fixes it
+```
+
 ## License
 
 MIT
