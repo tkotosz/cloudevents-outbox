@@ -51,15 +51,38 @@ final class EventRecorderTest extends TestCase
         self::assertLessThan(0, strcmp($first, $second));
     }
 
+    public function testTheRestOfTheIdIsRandom(): void
+    {
+        $recorder = new EventRecorder(new ListOutbox(), 'shop', clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')));
+        // Byte => the bits that are random: all but the version (byte 6) and the variant (byte 8).
+        $randomBits = [6 => 0x0F, 7 => 0xFF, 8 => 0x3F, 9 => 0xFF, 10 => 0xFF, 11 => 0xFF, 12 => 0xFF, 13 => 0xFF, 14 => 0xFF, 15 => 0xFF];
+        $seenSet = array_fill_keys(array_keys($randomBits), 0);
+        $seenUnset = $seenSet;
+
+        // In 200 ids each random bit is both 0 and 1, unless it isn't random (or once in 2^199 runs).
+        for ($i = 0; $i < 200; ++$i) {
+            $bytes = (string) hex2bin(str_replace('-', '', $recorder->record('a', 's', [])->getId()));
+            foreach ($randomBits as $byte => $mask) {
+                $seenSet[$byte] |= ord($bytes[$byte]) & $mask;
+                $seenUnset[$byte] |= ~ord($bytes[$byte]) & $mask;
+            }
+        }
+
+        self::assertSame($randomBits, $seenSet);
+        self::assertSame($randomBits, $seenUnset);
+    }
+
     public function testExtensionsComeFromTheProvidersWithoutNullsTheFirstProviderWinning(): void
     {
         $recorder = new EventRecorder(new ListOutbox(), 'shop', [
-            self::provider(['correlationid' => 'abc', 'traceparent' => null]),
+            self::provider(['correlationid' => 'abc', 'tenant' => null]),
             self::provider(['correlationid' => 'ignored', 'tenant' => 'one']),
+            self::provider(['traceparent' => null]),
         ]);
 
         $event = $recorder->record('shop.order.placed', 'order-1', []);
 
+        // A null leaves the attribute to the next provider.
         self::assertSame(['correlationid' => 'abc', 'tenant' => 'one'], $event->getExtensions());
     }
 

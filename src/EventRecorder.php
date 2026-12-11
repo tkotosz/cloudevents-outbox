@@ -59,8 +59,8 @@ final class EventRecorder
     private static function uuid7(\DateTimeImmutable $now): string
     {
         $milliseconds = intdiv((int) $now->format('Uu'), 1000);
-        $bytes = pack('J', $milliseconds << 16) | "\0\0\0\0\0\0\0\0";
-        $bytes = substr($bytes, 0, 6) . random_bytes(10);
+        // The 48-bit time: the low 6 bytes of the 64-bit big-endian number.
+        $bytes = substr(pack('J', $milliseconds), 2) . random_bytes(10);
         $bytes[6] = chr((ord($bytes[6]) & 0x0F) | 0x70); // version 7
         $bytes[8] = chr((ord($bytes[8]) & 0x3F) | 0x80); // RFC 9562 variant
         $hex = bin2hex($bytes);

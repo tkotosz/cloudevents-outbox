@@ -116,11 +116,17 @@ The worker runs `bin/console messenger:consume outbox`.
   throws `RecordedOutsideTransaction` when no transaction is open, where the change and its
   event could be saved apart.
 - **`CloudEventSerializer`** writes the CloudEvent as its structured-mode JSON (the message
-  body is the event itself) and the `traceparent` header.
+  body is the event itself) and the `traceparent` header. Of Messenger's stamps it keeps
+  only the retry count (as JSON in the `X-Message-Redelivery` header), so a failing message
+  is retried up to the transport's `max_retries` and then goes to the failure transport.
+  Leave the failure transport on Messenger's default serializer: it keeps the stamps that
+  describe the failure.
 - **`ForwardToBroker`** sends to the named transport with the event type as the AMQP routing
   key, inside a "publish &lt;type&gt;" producer span that continues the recorded trace; the
-  sent event carries that span as its `traceparent`. Without an OpenTelemetry SDK the span
-  is a no-op.
+  sent event carries that span as its `traceparent` (and `tracestate`), and a failed send
+  marks the span as an error. The span comes from the global tracer provider unless one is
+  passed as `$tracerProvider`; without an OpenTelemetry SDK it is a no-op and the event
+  keeps its recorded trace context.
 
 ## License
 

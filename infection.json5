@@ -1,0 +1,9 @@
+{
+    // Mutation testing: `infection` changes src/ in small ways and checks that a test fails.
+    // The mutants still left take the UUID's version or variant bits from a neighboring
+    // random byte: the id stays just as random, so no test can tell.
+    "source": {
+        "directories": ["src"]
+    },
+    "minCoveredMsi": 95
+}

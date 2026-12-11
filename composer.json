@@ -20,6 +20,7 @@
     },
     "require-dev": {
         "doctrine/dbal": "^4.0",
+        "open-telemetry/sdk": "^1.5",
         "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^13.5",
         "psr/log": "^2.0 || ^3.0",
@@ -29,8 +30,7 @@
     "suggest": {
         "symfony/messenger": "For the Messenger adapter (Tkotosz\\CloudEventsOutbox\\Messenger): the outbox, the serializer and ForwardToBroker",
         "symfony/amqp-messenger": "For ForwardToBroker: the event type as the AMQP routing key",
-        "doctrine/dbal": "For MessengerOutbox to refuse events recorded outside a database transaction",
-        "psr/log": "For ForwardToBroker to log what it sends"
+        "doctrine/dbal": "For MessengerOutbox to refuse events recorded outside a database transaction"
     },
     "autoload": {
         "psr-4": {
@@ -43,6 +43,10 @@
         }
     },
     "config": {
+        "allow-plugins": {
+            "php-http/discovery": false,
+            "tbachert/spi": false
+        },
         "sort-packages": true
     }
 }
