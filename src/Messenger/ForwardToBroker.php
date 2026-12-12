@@ -15,6 +15,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\Messenger\Bridge\Amqp\Transport\AmqpStamp;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\TransportNamesStamp;
+use Throwable;
 
 /**
  * Message handler for the worker: takes each event from the outbox and sends it to the
@@ -76,7 +77,7 @@ final class ForwardToBroker
                 'type' => $event->getType(),
                 'eventId' => $event->getId(),
             ]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $span->recordException($e);
             $span->setStatus(StatusCode::STATUS_ERROR, $e->getMessage());
 
