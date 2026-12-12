@@ -14,6 +14,8 @@ use OpenTelemetry\SDK\Trace\SpanProcessor\SimpleSpanProcessor;
 use OpenTelemetry\SDK\Trace\TracerProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use RuntimeException;
+use Stringable;
 use Symfony\Component\Messenger\Bridge\Amqp\Transport\AmqpStamp;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -34,7 +36,7 @@ final class ForwardToBrokerTest extends TestCase
             public array $messages = [];
 
             /** @param array<mixed> $context */
-            public function log($level, \Stringable|string $message, array $context = []): void
+            public function log($level, Stringable|string $message, array $context = []): void
             {
                 $this->messages[] = [(string) $message, $context];
             }
@@ -135,7 +137,7 @@ final class ForwardToBrokerTest extends TestCase
         $bus = new class implements MessageBusInterface {
             public function dispatch(object $message, array $stamps = []): Envelope
             {
-                throw new \RuntimeException('The broker is down.');
+                throw new RuntimeException('The broker is down.');
             }
         };
         $spans = new InMemoryExporter();
@@ -148,7 +150,7 @@ final class ForwardToBrokerTest extends TestCase
         try {
             $forward(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed')));
             self::fail('Expected the exception of the bus.');
-        } catch (\RuntimeException $e) {
+        } catch (RuntimeException $e) {
             self::assertSame('The broker is down.', $e->getMessage());
         }
 

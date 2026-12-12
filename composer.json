@@ -27,6 +27,7 @@
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^13.5",
         "psr/log": "^2.0 || ^3.0",
+        "slevomat/coding-standard": "^8.32",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/amqp-messenger": "^7.4 || ^8.0",
         "symfony/messenger": "^7.4 || ^8.0",
@@ -50,6 +51,7 @@
     },
     "config": {
         "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false,
             "php-http/discovery": false,
             "tbachert/spi": false
         },

@@ -6,6 +6,8 @@ namespace Tkotosz\CloudEventsOutbox;
 
 use CloudEvents\V1\CloudEvent;
 use CloudEvents\V1\CloudEventInterface;
+use DateTimeImmutable;
+use DateTimeZone;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -34,7 +36,7 @@ final class EventRecorder
      */
     public function record(string $type, string $subject, array $data): CloudEventInterface
     {
-        $now = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'));
+        $now = $this->clock->now()->setTimezone(new DateTimeZone('UTC'));
         $extensions = [];
         foreach ($this->extensionProviders as $provider) {
             $extensions += array_filter(
@@ -59,7 +61,7 @@ final class EventRecorder
     }
 
     /** A UUID version 7 (RFC 9562): the Unix time in milliseconds, then random bits. */
-    private static function uuid7(\DateTimeImmutable $now): string
+    private static function uuid7(DateTimeImmutable $now): string
     {
         $milliseconds = intdiv((int) $now->format('Uu'), 1000);
         // The 48-bit time: the low 6 bytes of the 64-bit big-endian number.

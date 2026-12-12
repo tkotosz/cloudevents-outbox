@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tkotosz\CloudEventsOutbox\Tests\Messenger;
 
 use CloudEvents\V1\CloudEvent;
+use DateTimeImmutable;
+use DateTimeInterface;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
@@ -27,7 +31,7 @@ final class CloudEventSerializerTest extends TestCase
             'application/json',
             null,
             'order-1',
-            new \DateTimeImmutable('2026-12-10T21:30:00Z'),
+            new DateTimeImmutable('2026-12-10T21:30:00Z'),
             ['traceparent' => '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01'],
         );
         $serializer = new CloudEventSerializer();
@@ -55,7 +59,7 @@ final class CloudEventSerializerTest extends TestCase
     {
         $serializer = new CloudEventSerializer();
         $retried = new Envelope(new CloudEventMessage(new CloudEvent('id-1', 'shop', 'shop.order.placed')), [
-            new RedeliveryStamp(2, new \DateTimeImmutable('2026-12-10T21:30:00.250Z')),
+            new RedeliveryStamp(2, new DateTimeImmutable('2026-12-10T21:30:00.250Z')),
         ]);
 
         $encoded = $serializer->encode($retried);
@@ -68,7 +72,7 @@ final class CloudEventSerializerTest extends TestCase
         self::assertSame(2, $stamp?->getRetryCount());
         self::assertSame(
             '2026-12-10T21:30:00.250+00:00',
-            $stamp->getRedeliveredAt()->format(\DateTimeInterface::RFC3339_EXTENDED),
+            $stamp->getRedeliveredAt()->format(DateTimeInterface::RFC3339_EXTENDED),
         );
     }
 
@@ -121,8 +125,8 @@ final class CloudEventSerializerTest extends TestCase
 
     public function testRefusesToEncodeOtherMessages(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
 
-        (new CloudEventSerializer())->encode(new Envelope(new \stdClass()));
+        (new CloudEventSerializer())->encode(new Envelope(new stdClass()));
     }
 }

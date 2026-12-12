@@ -1,8 +1,9 @@
 <?xml version="1.0"?>
 <!--
-    Code style: full PSR-12. `vendor/bin/phpcs` reports, `vendor/bin/phpcbf` fixes, except the
-    120-character line length (a warning, but phpcs still exits non-zero): wrap those by hand.
-    Style rules only: checks that aren't about style belong in PHPStan.
+    Code style: full PSR-12, and classes imported rather than written in full. `vendor/bin/phpcs`
+    reports, `vendor/bin/phpcbf` fixes, except the 120-character line length (a warning, but phpcs
+    still exits non-zero): wrap those by hand. Style rules only: checks that aren't about style
+    belong in PHPStan.
 -->
 <ruleset name="cloudevents-outbox">
     <file>src</file>
@@ -11,5 +12,30 @@
     <arg name="colors"/>
     <arg value="sp"/>
 
+    <!-- Slevomat's sniffs, found where Composer installed them (no plugin installs them) -->
+    <config name="installed_paths" value="vendor/slevomat/coding-standard"/>
+
     <rule ref="PSR12"/>
+
+    <!-- A class is imported with `use`, root-namespace ones too (`use RuntimeException;`, not
+         `\RuntimeException`), in PHPDoc as well; phpcbf adds the use lines. PHP's functions and
+         constants are left as written. -->
+    <rule ref="SlevomatCodingStandard.Namespaces.ReferenceUsedNamesOnly">
+        <properties>
+            <property name="searchAnnotations" value="true"/>
+            <property name="allowFullyQualifiedGlobalFunctions" value="true"/>
+            <property name="allowFullyQualifiedGlobalConstants" value="true"/>
+            <property name="allowFallbackGlobalFunctions" value="true"/>
+            <property name="allowFallbackGlobalConstants" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- the use lines in PSR-12's groups (classes, functions, constants), each sorted, so the ones
+         phpcbf adds above land where they belong -->
+    <rule ref="SlevomatCodingStandard.Namespaces.AlphabeticallySortedUses">
+        <properties>
+            <property name="psr12Compatible" value="true"/>
+            <property name="caseSensitive" value="false"/>
+        </properties>
+    </rule>
 </ruleset>

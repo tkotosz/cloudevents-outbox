@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tkotosz\CloudEventsOutbox\Tests;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Tkotosz\CloudEventsOutbox\EventRecorder;
 use Tkotosz\CloudEventsOutbox\ExtensionProvider;
@@ -17,7 +18,7 @@ final class EventRecorderTest extends TestCase
     public function testTheEventIsBuiltAndStoredInTheOutbox(): void
     {
         $outbox = new ListOutbox();
-        $clock = new FixedClock(new \DateTimeImmutable('2026-12-10T22:30:00.123+01:00'));
+        $clock = new FixedClock(new DateTimeImmutable('2026-12-10T22:30:00.123+01:00'));
         $recorder = new EventRecorder($outbox, 'shop', clock: $clock);
 
         $event = $recorder->record('shop.order.placed', 'order-1', ['id' => 'order-1']);
@@ -37,7 +38,7 @@ final class EventRecorderTest extends TestCase
         $recorder = new EventRecorder(
             new ListOutbox(),
             'shop',
-            clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')),
+            clock: new FixedClock(new DateTimeImmutable('@1796938200.123')),
         );
 
         $id = $recorder->record('shop.order.placed', 'order-1', [])->getId();
@@ -51,10 +52,10 @@ final class EventRecorderTest extends TestCase
 
     public function testIdsSortByTime(): void
     {
-        $clock = new FixedClock(new \DateTimeImmutable('2026-12-10T22:30:00.001Z'));
+        $clock = new FixedClock(new DateTimeImmutable('2026-12-10T22:30:00.001Z'));
         $recorder = new EventRecorder(new ListOutbox(), 'shop', clock: $clock);
         $first = $recorder->record('a', 's', [])->getId();
-        $clock->now = new \DateTimeImmutable('2026-12-10T22:30:00.002Z');
+        $clock->now = new DateTimeImmutable('2026-12-10T22:30:00.002Z');
         $second = $recorder->record('a', 's', [])->getId();
 
         self::assertLessThan(0, strcmp($first, $second));
@@ -65,7 +66,7 @@ final class EventRecorderTest extends TestCase
         $recorder = new EventRecorder(
             new ListOutbox(),
             'shop',
-            clock: new FixedClock(new \DateTimeImmutable('@1796938200.123')),
+            clock: new FixedClock(new DateTimeImmutable('@1796938200.123')),
         );
         // Byte => the bits that are random: all but the version (byte 6) and the variant (byte 8).
         $randomBits = [
