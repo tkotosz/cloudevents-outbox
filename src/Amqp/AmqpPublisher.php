@@ -49,8 +49,7 @@ final class AmqpPublisher implements Publisher
         } catch (AMQPException $exception) {
             throw new RuntimeException(
                 sprintf('The broker did not take the event "%s": %s', $event->getType(), $exception->getMessage()),
-                0,
-                $exception,
+                previous: $exception,
             );
         }
     }

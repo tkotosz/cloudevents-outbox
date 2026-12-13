@@ -62,7 +62,7 @@ final class AmqpConsumer
      * @throws AMQPException
      * @throws Throwable what the handler throws
      */
-    public function receive(callable $handler, int $max = 100): int
+    public function receive(callable $handler, int $max): int
     {
         $queue = $this->queue();
         $handled = 0;
@@ -105,8 +105,7 @@ final class AmqpConsumer
             $queue->reject($tag, AMQP_NOPARAM);
             throw new UnexpectedValueException(
                 sprintf('A message on %s is no CloudEvent and was dropped', (string) $queue->getName()),
-                0,
-                $event instanceof Throwable ? $event : null,
+                previous: $event instanceof Throwable ? $event : null,
             );
         }
 

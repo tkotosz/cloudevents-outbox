@@ -27,6 +27,21 @@ final readonly class AmqpUrl
      */
     public static function channel(string $url): AMQPChannel
     {
+        $connection = new AMQPConnection(self::credentials($url));
+        $connection->connect();
+
+        return new AMQPChannel($connection);
+    }
+
+    /**
+     * The connection's settings the URL gives: host, port (5672 when not given), login and password
+     * (`guest` when not given, URL-decoded) and vhost (`/` when not given, URL-decoded).
+     *
+     * @return array{host: string, port: int, login: string, password: string, vhost: string}
+     * @throws InvalidArgumentException when the URL is not an amqp:// one
+     */
+    public static function credentials(string $url): array
+    {
         try {
             $parts = parse_url($url);
         } catch (UrlException) {
@@ -35,15 +50,14 @@ final readonly class AmqpUrl
         if (($parts['scheme'] ?? '') !== 'amqp' || !isset($parts['host'])) {
             throw new InvalidArgumentException('Not an AMQP URL (amqp://user:password@host:port/vhost)');
         }
-        $connection = new AMQPConnection([
+        $vhost = substr($parts['path'] ?? '', 1);
+
+        return [
             'host' => $parts['host'],
             'port' => $parts['port'] ?? 5672,
             'login' => rawurldecode($parts['user'] ?? 'guest'),
             'password' => rawurldecode($parts['pass'] ?? 'guest'),
-            'vhost' => isset($parts['path']) && $parts['path'] !== '/' ? rawurldecode(substr($parts['path'], 1)) : '/',
-        ]);
-        $connection->connect();
-
-        return new AMQPChannel($connection);
+            'vhost' => $vhost === '' ? '/' : rawurldecode($vhost),
+        ];
     }
 }

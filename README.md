@@ -184,12 +184,12 @@ $consumer = new AmqpConsumer($channel, 'shop', ['payments.payment.*']); // its q
 $consumer->setUp();
 $once = new Deduplication($pdo);
 
-$relay->relay();
+$relay->relay(100); // up to 100 stored events
 $consumer->receive(static function (CloudEventInterface $event) use ($once): void {
     $once->once('shop', $event, static function (CloudEventInterface $event): void {
         // … the work, through the same $pdo …
     });
-});
+}, 100); // up to 100 waiting events
 ```
 
 - **`PdoOutbox`** inserts the event (its CloudEvents JSON) into the table, and throws

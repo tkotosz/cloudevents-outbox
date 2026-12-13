@@ -29,16 +29,17 @@ final readonly class OutboxRelay
      * @return int how many it sent
      * @throws RuntimeException when the publisher refuses one: it and the ones after it stay stored
      */
-    public function relay(int $limit = 100): int
+    public function relay(int $limit): int
     {
         $rows = $this->pdo->query("SELECT id, event FROM $this->table ORDER BY recorded_at, id LIMIT $limit");
         $sent = 0;
-        foreach ($rows === false ? [] : $rows->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            if (!is_array($row) || !is_string($row['id'] ?? null) || !is_string($row['event'] ?? null)) {
+        // by id, the event's JSON
+        foreach ($rows === false ? [] : $rows->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $json) {
+            if (!is_string($json)) {
                 continue;
             }
-            $this->publisher->publish(self::event($row['event']));
-            $this->pdo->prepare("DELETE FROM $this->table WHERE id = ?")->execute([$row['id']]);
+            $this->publisher->publish(self::event($json));
+            $this->pdo->prepare("DELETE FROM $this->table WHERE id = ?")->execute([$id]);
             ++$sent;
         }
 

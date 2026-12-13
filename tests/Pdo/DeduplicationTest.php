@@ -61,6 +61,7 @@ final class DeduplicationTest extends TestCase
         $pdo->exec('DROP TABLE processed_events');
 
         $this->expectException(PDOException::class);
+        $this->expectExceptionMessageIsOrContains('processed_events');
         new Deduplication($pdo)->once('mailer', new CloudEvent('e1', 'shop', 'shop.x.y'), static fn (): null => null);
     }
 
