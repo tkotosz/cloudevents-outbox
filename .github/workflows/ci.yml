@@ -29,6 +29,16 @@ jobs:
           - { php: '8.5' }
           - { php: '8.6' }
           - { php: '8.4', lowest: true }
+    # RabbitMQ for the AMQP adapter's tests (AMQP_TEST_URL; they skip without it)
+    services:
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      AMQP_TEST_URL: amqp://guest:guest@localhost:5672/%2f
     steps:
       - uses: actions/checkout@v7
 
@@ -37,8 +47,8 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-          # symfony/amqp-messenger, for the Messenger adapter's tests
-          extensions: amqp
+          # symfony/amqp-messenger and the AMQP adapter; SQLite for the PDO adapter's tests
+          extensions: amqp, pdo_sqlite
 
       - name: Validate composer.json
         run: composer validate --strict
@@ -77,6 +87,16 @@ jobs:
     name: Mutation testing
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # RabbitMQ for the AMQP adapter's tests (AMQP_TEST_URL; they skip without it)
+    services:
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      AMQP_TEST_URL: amqp://guest:guest@localhost:5672/%2f
     steps:
       - uses: actions/checkout@v7
 
@@ -85,7 +105,7 @@ jobs:
           php-version: '8.4'
           coverage: pcov
           tools: composer:v2, infection
-          extensions: amqp
+          extensions: amqp, pdo_sqlite
 
       - name: Install dependencies
         run: composer update --no-interaction --no-progress
