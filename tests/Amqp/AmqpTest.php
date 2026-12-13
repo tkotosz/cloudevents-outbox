@@ -144,8 +144,12 @@ final class AmqpTest extends TestCase
         $exchange->setName($this->exchange);
         $exchange->setType(AMQP_EX_TYPE_TOPIC);
         $exchange->setFlags(AMQP_DURABLE | AMQP_PASSIVE);
-        $exchange->declareExchange(); // throws when it does not exist as said
-        $this->expectNotToPerformAssertions();
+        try {
+            $exchange->declareExchange(); // passive: only checks that it exists as said
+        } catch (AMQPExchangeException $e) {
+            self::fail('No durable topic exchange: ' . $e->getMessage());
+        }
+        self::addToAssertionCount(1);
     }
 
     public function testAnEventTheBrokerRefusesIsSaid(): void
