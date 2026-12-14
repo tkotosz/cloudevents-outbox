@@ -16,7 +16,8 @@
         "cloudevents/sdk-php": "^1.2",
         "open-telemetry/api": "^1.1",
         "open-telemetry/context": "^1.1",
-        "psr/clock": "^1.0"
+        "psr/clock": "^1.0",
+        "thecodingmachine/safe": "^3.5"
     },
     "require-dev": {
         "doctrine/dbal": "^4.0",
@@ -31,13 +32,14 @@
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/amqp-messenger": "^7.4 || ^8.0",
         "symfony/messenger": "^7.4 || ^8.0",
-        "thecodingmachine/phpstan-safe-rule": "^1.5",
-        "thecodingmachine/safe": "^3.5"
+        "thecodingmachine/phpstan-safe-rule": "^1.5"
     },
     "suggest": {
-        "symfony/messenger": "For the Messenger adapter (Tkotosz\\CloudEventsOutbox\\Messenger): the outbox, the serializer and ForwardToBroker",
+        "doctrine/dbal": "For MessengerOutbox to refuse events recorded outside a database transaction",
+        "ext-amqp": "For the AMQP adapter (Tkotosz\\CloudEventsOutbox\\Amqp): publishing to and consuming from RabbitMQ",
+        "ext-pdo": "For the PDO adapter (Tkotosz\\CloudEventsOutbox\\Pdo): the outbox in the application's own database, its relay, deduplication",
         "symfony/amqp-messenger": "For ForwardToBroker: the event type as the AMQP routing key",
-        "doctrine/dbal": "For MessengerOutbox to refuse events recorded outside a database transaction"
+        "symfony/messenger": "For the Messenger adapter (Tkotosz\\CloudEventsOutbox\\Messenger): the outbox, the serializer and ForwardToBroker"
     },
     "autoload": {
         "psr-4": {
