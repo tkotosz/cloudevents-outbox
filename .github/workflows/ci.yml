@@ -86,7 +86,7 @@ jobs:
   mutation:
     name: Mutation testing
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     # RabbitMQ for the AMQP adapter's tests (AMQP_TEST_URL; they skip without it)
     services:
       rabbitmq:
@@ -99,6 +99,9 @@ jobs:
       AMQP_TEST_URL: amqp://guest:guest@localhost:5672/%2f
     steps:
       - uses: actions/checkout@v7
+        with:
+          # a pull request's run compares with its base branch's history
+          fetch-depth: 0
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -110,5 +113,19 @@ jobs:
       - name: Install dependencies
         run: composer update --no-interaction --no-progress
 
-      - name: Run Infection (at least 95% of covered mutants caught)
+      # A pull request mutates only the lines it adds or changes, so the check is quick and about
+      # the new code; one without changes in src/ (a Dependabot update) passes. The share of
+      # covered mutants caught is set in infection.json5, for both runs.
+      - name: Run Infection on the lines the pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: >-
+          infection --threads=max --no-progress --show-mutations
+          --git-diff-lines --git-diff-base="origin/$BASE" --ignore-msi-with-no-mutations
+
+      # Everything else (a push to main, the weekly run, by hand) mutates all of src/: what the
+      # pull requests' runs miss between them shows up here.
+      - name: Run Infection on all the code
+        if: github.event_name != 'pull_request'
         run: infection --threads=max --no-progress --show-mutations
