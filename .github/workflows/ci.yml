@@ -54,7 +54,11 @@ jobs:
         run: composer validate --strict
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}
+        # GitHub refuses a download now and then (HTTP 429), so a failed install is tried again;
+        # what was already downloaded is kept
+        run: |
+          install() { composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       - name: Run the tests
         run: vendor/bin/phpunit
@@ -77,7 +81,10 @@ jobs:
           extensions: amqp
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress
+        # tried again, as above
+        run: |
+          install() { composer update --no-interaction --no-progress; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
       - name: Run PHP_CodeSniffer
@@ -111,7 +118,10 @@ jobs:
           extensions: amqp, pdo_sqlite
 
       - name: Install dependencies
-        run: composer update --no-interaction --no-progress
+        # tried again, as above
+        run: |
+          install() { composer update --no-interaction --no-progress; }
+          install || { sleep 20; install; } || { sleep 60; install; }
 
       # A pull request mutates only the lines it adds or changes, so the check is quick and about
       # the new code; one without changes in src/ (a Dependabot update) passes. The share of
