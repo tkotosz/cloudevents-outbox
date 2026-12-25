@@ -53,11 +53,23 @@ jobs:
       - name: Validate composer.json
         run: composer validate --strict
 
+      # chosen before the install, so that the downloads can be kept under composer.lock's hash
+      - name: Choose the versions
+        run: composer update --no-install --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}
+
+      # what Composer downloads, kept between runs: GitHub refuses downloads when there are too many
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install dependencies
         # GitHub refuses a download now and then (HTTP 429), so a failed install is tried again;
         # what was already downloaded is kept
         run: |
-          install() { composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}; }
+          install() { composer install --no-interaction --no-progress; }
           install || { sleep 20; install; } || { sleep 60; install; }
 
       - name: Run the tests
@@ -80,10 +92,22 @@ jobs:
           tools: composer:v2
           extensions: amqp
 
+      # chosen first, as above
+      - name: Choose the versions
+        run: composer update --no-install --no-interaction --no-progress
+
+      # kept between runs, as above
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install dependencies
         # tried again, as above
         run: |
-          install() { composer update --no-interaction --no-progress; }
+          install() { composer install --no-interaction --no-progress; }
           install || { sleep 20; install; } || { sleep 60; install; }
 
       # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
@@ -117,10 +141,22 @@ jobs:
           tools: composer:v2, infection
           extensions: amqp, pdo_sqlite
 
+      # chosen first, as above
+      - name: Choose the versions
+        run: composer update --no-install --no-interaction --no-progress
+
+      # kept between runs, as above
+      - name: Keep Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
       - name: Install dependencies
         # tried again, as above
         run: |
-          install() { composer update --no-interaction --no-progress; }
+          install() { composer install --no-interaction --no-progress; }
           install || { sleep 20; install; } || { sleep 60; install; }
 
       # A pull request mutates only the lines it adds or changes, so the check is quick and about
